@@ -4,7 +4,9 @@ table (sources are cited in the text). Reported rows are copied from:
   InfiGUI-R1 Table 3 (arXiv 2504.14239): GPT-4o, OS-Atlas-4B, Aguvis-7B/72B, UI-TARS-2B, InfiGUI-R1-3B
   GUI-R1 Tables 2-3 (arXiv 2504.10458), shared zero-shot prompt: Qwen2.5-VL-3B/7B, UI-R1-3B, GUI-R1-3B/7B
   MobileRL Table 2 (arXiv 2509.18119): UI-TARS-7B/72B, MobileRL-7B/9B
-  UI-Genie Table 2 (arXiv 2505.21496): UI-Genie-7B/72B (MobileRL quotes 74.5 for UI-Genie-7B High; its own paper says 74.2)
+  UI-Genie Table 2 (arXiv 2505.21496): UI-Genie-3B/7B/72B (MobileRL quotes 74.5 for UI-Genie-7B High; its own paper says 74.2)
+Type and Grounding of the small-model table (tab_small_rows.tex): InfiGUI-R1 Table 3 (OS-Atlas-4B, UI-TARS-2B, InfiGUI-R1-3B,
+GUI-R1-3B High), same rows and SR as above; the others report SR only.
   each model's own paper (outputs/2026-11-11-published-ac-aw-metrics.md): Qwen2.5-VL-72B (2502.13923 Tab. 9),
   MAI-UI (2512.22047 Tab. 7), OS-Atlas-7B (2410.23218 Tab. 5), AgentCPM-GUI-8B (2506.01391 Tab. 3), GUI-Owl
   (2508.15144 Tab. 6), UI-Venus-Navi (2508.10833 Tab. 11), GUI-SAGE (CVPR 2026 Tab. 2), OmegaUse (2601.20380 Tab. 6)
@@ -27,7 +29,7 @@ GROUPS = [
     ("GUI agents, up to 4B", [
         ("UI-R1-3B", "3B", 66.4, 45.4), ("GUI-R1-3B", "3B", 64.4, 46.6), ("MAI-UI-2B", "2B", None, 67.3),
         ("OS-Atlas-4B$^{\\ddagger}$", "4B", 80.6, 67.5), ("UI-TARS-2B", "2B", 89.3, 68.9), ("InfiGUI-R1-3B", "3B", 92.1, 71.1),
-        ("GUI-SAGE-3B", "3B", 93.4, 75.4)]),
+        ("UI-Genie-3B", "3B", 93.8, 72.9), ("GUI-SAGE-3B", "3B", 93.4, 75.4)]),
     ("GUI agents, 7B to 9B", [
         ("GUI-R1-7B", "7B", 66.5, 51.7), ("Aguvis-7B$^{\\dagger}$", "7B", 80.5, 61.5), ("MAI-UI-8B", "8B", None, 69.1),
         ("AgentCPM-GUI-8B", "8B", 90.2, 69.2), ("OS-Atlas-7B$^{\\ddagger}$", "7B", 85.2, 71.2), ("MobileRL-7B", "7B", 91.4, 71.3),
@@ -73,4 +75,29 @@ for key, name in (("base", "d1-2B (base)"), ("ours", f"\\textbf{{{OURS_NAME}}}")
     det.append(pre + f"{name} & {lo['type']:.1f} & {lo['grounding']:.1f} & {lo['sr']:.1f} & {lo['episode_sr']:.1f} & "
                f"{hi['type']:.1f} & {hi['grounding']:.1f} & {hi['sr']:.1f} & {hi['episode_sr']:.1f} \\\\")
 open(os.path.join(HERE, "tab_ours_rows.tex"), "w").write("\n".join(det) + "\n")
-print("\n".join(lines + det))
+# Table 1 of the paper: models up to 4B only, with how each is trained and, where its source reports them, Type and
+# Grounding. (name, size, training, low (type, grounding, sr), high (type, grounding, sr)); None = not reported.
+SMALL = [
+    ("Qwen2.5-VL-3B", "3B", "general VLM, prompted", (None, None, 59.3), (None, None, 38.9)),
+    ("UI-R1-3B", "3B", "RL", (None, None, 66.4), (None, None, 45.4)),
+    ("GUI-R1-3B", "3B", "RL", (None, None, 64.4), (58.0, 56.2, 46.6)),
+    ("MAI-UI-2B", "2B", "SFT + online RL", (None, None, None), (None, None, 67.3)),
+    ("OS-Atlas-4B$^{\\ddagger}$", "4B", "SFT", (91.9, 83.8, 80.6), (84.7, 73.8, 67.5)),
+    ("UI-TARS-2B", "2B", "SFT", (98.1, 87.3, 89.3), (81.2, 78.4, 68.9)),
+    ("InfiGUI-R1-3B", "3B", "SFT + RL", (96.0, 93.2, 92.1), (82.7, 74.4, 71.1)),
+    ("UI-Genie-3B", "3B", "SFT, self-generated data", (None, None, 93.8), (None, None, 72.9)),
+    ("GUI-SAGE-3B", "3B", "RL", (None, None, 93.4), (None, None, 75.4)),
+]
+f1 = lambda v: "--" if v is None else f"{v:.1f}"  # noqa: E731
+small = ["\\multicolumn{8}{@{}l}{\\textit{Generative GUI agents up to 4B (screenshot in, action written as text)}} \\\\"]
+for name, size, how, lo, hi in SMALL:
+    small.append(f"\\quad {name} & {size} & {how} & " + " & ".join(f1(v) for v in lo + hi) + " \\\\")
+small.append("\\midrule")
+small.append("\\multicolumn{8}{@{}l}{\\textit{Decision models, one forward pass (screenshot and element list in)}} \\\\")
+for key, name, how in (("base", "d1-2B (base)", "none"), ("ours", f"\\textbf{{{OURS_NAME}}}", "SFT (ours)")):
+    lo, hi = NUM[f"{key}_low"], NUM[f"{key}_high"]
+    pre = "\\rowcolor{oursbg}" if key == "ours" else ""
+    small.append(pre + f"\\quad {name} & 2B & {how} & {lo['type']:.1f} & {lo['grounding']:.1f} & {lo['sr']:.1f} & "
+                 f"{hi['type']:.1f} & {hi['grounding']:.1f} & {hi['sr']:.1f} \\\\")
+open(os.path.join(HERE, "tab_small_rows.tex"), "w").write("\n".join(small) + "\n")
+print("\n".join(lines + det + small))

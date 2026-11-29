@@ -152,6 +152,35 @@ without weight decay, learning rate $10^{-5}$ with 30 warm-up steps and a cosine
 bf16 weights, which takes about 16 hours on one RTX 4090. The released model is seed 0; \cref{sec:seeds} repeats the
 training with other seeds.
 
+\subsection{What differs from generative GUI agents}
+\label{sec:diff}
+\Cref{tab:diff} sets \ours{} beside the generative agents it is compared with. Which of these differences produce the
+results? The input and the interface alone do not: the base model reads the same screenshot and element list and
+answers the same questions, yet scores \BASELOW\% (Low) and \BASEHIGH\% (High). The design of the training data does:
+our earlier recipe, trained on a curated 40k-row subset without local goals, is 4.5 points lower on High
+(\cref{sec:ablations}). Choosing an element instead of predicting a point means that a click cannot land between
+elements, which is consistent with the higher grounding of \ours{} on High (\cref{tab:ac}); we have not trained a
+pixel-pointing variant of \ours{} to measure this part on its own.
+
+\begin{table}[t]
+\centering
+\caption{How \ours{} differs from the generative GUI agents of \cref{tab:ac}.}
+\label{tab:diff}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{1.45cm} L{2.95cm} L{3.35cm}@{}}
+\toprule
+& Generative GUI agents & \ours{} \\
+\midrule
+Input & screenshot; history as text & screenshot, accessibility element list; previous actions with their effect \\
+Output & the action written as text, often after a reasoning trace & one forward pass; a probability for every option \\
+Click target & a point $(x, y)$ & an element of the list \\
+Training & SFT on GUI trajectories, often followed by RL & SFT only, one epoch \\
+Data & step instruction or goal per step & full training split; local goals with ``done'' rows; 34\% goal-only episodes; continuation steps repeated \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Scoring}
 The AndroidControl action space has no ``done'' action, and the test split contains no step whose correct action
 is ``done''. We therefore score \ours{} in AndroidControl's own action space: the ``done'' option is removed at
@@ -193,72 +222,65 @@ episodes (2{,}000 resamples), since the steps of one episode are not independent
 \section{Results}
 \label{sec:results}
 
-\begin{table}[!t]
-\centering
-\caption{Step success rate (\%) on the AndroidControl test set (8{,}444 steps). Rows of other models are the
-values reported in the papers listed in \cref{sec:ac}; prompts, action spaces and scorers differ between
-sources, so the comparison is approximate. Text: the model generates text. $^{\dagger}$500 sampled steps.
-$^{\ddagger}$7{,}708 test steps.
-``--'': not reported. Bold: best.}
-\label{tab:ac}
-\small
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{@{}l r c r r@{}}
-\toprule
-Model & Size & Text & Low & High \\
-\midrule
-\inputrows{tables/tab_ac_rows.tex}
-\bottomrule
-\end{tabular}
-\end{table}
-
 \begin{table*}[t]
 \centering
-\caption{Base model and \ours{} on the AndroidControl test set, InfiGUI-R1 scorer. \ours{} is scored in
-AndroidControl's action space, the base model with its full action space (\cref{sec:method}). ESR: episodes in
-which every step is correct (1{,}543 episodes).}
-\label{tab:ours}
+\caption{AndroidControl test set (8{,}444 steps), every published GUI agent of up to 4B parameters, with the base model
+and \ours{}. \emph{Type}: the action type is right. \emph{Grounding}: for click and long-press steps with the right
+type, the click lands on the target element. \emph{SR}: the whole step is right (step success rate). Other rows are the
+values their papers report (sources in \cref{sec:ac}; Type and Grounding from InfiGUI-R1's Table 3); prompts and
+scorers differ between sources, so the comparison is approximate. Larger models are in \cref{tab:acfull}
+(\cref{app:ac}). $^{\ddagger}$7{,}708 test steps. ``--'': not reported.}
+\label{tab:ac}
 \small
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{@{}l cccc cccc@{}}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l r l ccc ccc@{}}
 \toprule
-& \multicolumn{4}{c}{AndroidControl-Low} & \multicolumn{4}{c}{AndroidControl-High} \\
-\cmidrule(lr){2-5}\cmidrule(l){6-9}
-Model & Type & Grounding & SR & ESR & Type & Grounding & SR & ESR \\
+& & & \multicolumn{3}{c}{AndroidControl-Low} & \multicolumn{3}{c}{AndroidControl-High} \\
+\cmidrule(lr){4-6}\cmidrule(l){7-9}
+Model & Size & Training & Type & Grounding & SR & Type & Grounding & SR \\
 \midrule
-\inputrows{tables/tab_ours_rows.tex}
+\inputrows{tables/tab_small_rows.tex}
 \bottomrule
 \end{tabular}
 \end{table*}
 
 \subsection{AndroidControl}
 \label{sec:ac}
-\Cref{tab:ours} compares \ours{} with the base model it starts from. Fine-tuning raises step success from
+\Cref{tab:ac} compares \ours{} with its base model and with every published GUI agent of up to 4B parameters.
+Fine-tuning raises step success from
 \BASELOW\% to 90.5\% (95\% interval \OURSCILOLOW--\OURSCIHILOW) on AndroidControl-Low and from \BASEHIGH\% to
 74.2\% (\OURSCILOHIGH--\OURSCIHIHIGH) on AndroidControl-High. The paired gains are \DIFFLOW{} points
 (\DIFFCILOLOW--\DIFFCIHILOW) and \DIFFHIGH{} points (\DIFFCILOHIGH--\DIFFCIHIHIGH). The ``done'' option does not
 explain this gap: the base model answers ``done'' on at most \BASEDONEHIGH{} of the 8{,}444 steps, and even if all
 these answers were correct it would stay below \BASEBOUNDLOW\% and \BASEBOUNDHIGH\%.
 
-\Cref{tab:ac} places \ours{} among published models. The values are those reported by InfiGUI-R1
+The values of other models are those reported by InfiGUI-R1
 \citep{infiguir1} (GPT-4o \citep{gpt4o}, OS-Atlas-4B \citep{osatlas}, Aguvis \citep{aguvis}, UI-TARS-2B
 \citep{uitars2025}, InfiGUI-R1-3B), by GUI-R1 under its shared zero-shot prompt \citep{guir1} (Qwen2.5-VL-3B and
 7B, UI-R1-3B \citep{uir1}, GUI-R1), by MobileRL \citep{mobilerl2025} (UI-TARS-7B and 72B,
-MobileRL), and by each model's own paper for UI-Genie, Qwen2.5-VL-72B \citep{qwen25vl}, MAI-UI \citep{maiui2025}, OS-Atlas-7B
+MobileRL), and by each model's own paper for Qwen2.5-VL-72B \citep{qwen25vl}, MAI-UI \citep{maiui2025}, OS-Atlas-7B
 \citep{osatlas}, AgentCPM-GUI \citep{agentcpmgui2025}, GUI-Owl \citep{mobileagentv3}, UI-Venus-Navi
 \citep{uivenus2025}, GUI-SAGE \citep{guisage2026}, UI-Genie \citep{uigenie} and OmegaUse \citep{omegause2026}.
-Aguvis is scored on 500 sampled steps and OS-Atlas on 7{,}708 steps rather than the full test split. The inputs also differ: \ours{} reads the accessibility element list
-and chooses an element, while most of the other models predict a point on the screenshot.
+Aguvis is scored on 500 sampled steps and OS-Atlas on 7{,}708 steps rather than the full test split. The inputs also
+differ: the other models read the screenshot and write the action as text, while \ours{} also reads the accessibility
+element list and chooses an element (\cref{sec:diff}).
 
-On AndroidControl-High, \ours{} (74.2\%) is the best reported 2B model (UI-TARS-2B 68.9\%, MAI-UI-2B 67.3\%). It is
-above AgentCPM-GUI-8B (69.2\%), MAI-UI-8B (69.1\%), OS-Atlas-7B (71.2\%), UI-TARS-7B (72.5\%) and GUI-Owl-7B
-(72.8\%), and level with MobileRL-9B (73.9\%) and UI-Genie-7B (74.2\%). Three models of 3B to 7B are higher,
-GUI-SAGE-3B (75.4\%), UI-Venus-Navi-7B (76.1\%) and GUI-SAGE-7B (76.8\%), as are six of the eight models of 30B or
-more, up to 79.1\% (OmegaUse, a 30B mixture-of-experts model). On AndroidControl-Low, \ours{} (90.5\%) is above
-UI-TARS-2B (89.3\%) and AgentCPM-GUI-8B (90.2\%), level with UI-TARS-7B (90.8\%), and 0.8 to 4.3 points below eleven
-models of 3B to 72B, the highest being UI-Genie-72B (94.8\%). Every other model in
-the table generates text, and several generate a reasoning trace before each action; \ours{} answers every step in
-one forward pass.
+\paragraph{Against models of up to 4B (\cref{tab:ac}).} On AndroidControl-High, where only the goal is given,
+\ours{} (74.2\%) is the best 2B model (UI-TARS-2B 68.9\%, MAI-UI-2B 67.3\%) and second among all models of up to 4B,
+after GUI-SAGE-3B (75.4\%). Where the sources report the two parts of a step, \ours{} is ahead on both: it picks the
+right action type more often (87.0\% against 58.0--84.7\%) and, when the type is right, the right target more often
+(80.4\% against 56.2--78.4\%). On AndroidControl-Low, where the step instruction names the action, \ours{} (90.5\%)
+is above UI-TARS-2B (89.3\%) and OS-Atlas-4B (80.6\%) but below InfiGUI-R1-3B (92.1\%), GUI-SAGE-3B (93.4\%) and
+UI-Genie-3B (93.8\%); UI-TARS-2B picks the action type more often (98.1\% against 96.8\%) and InfiGUI-R1-3B the
+target (93.2\% against 91.2\%).
+
+\paragraph{Against larger models (\cref{tab:acfull}).} On High, \ours{} is above AgentCPM-GUI-8B (69.2\%), MAI-UI-8B
+(69.1\%), OS-Atlas-7B (71.2\%), UI-TARS-7B (72.5\%) and GUI-Owl-7B (72.8\%), and level with MobileRL-9B (73.9\%) and
+UI-Genie-7B (74.2\%). UI-Venus-Navi-7B (76.1\%), GUI-SAGE-7B (76.8\%) and six of the eight models of 30B or more are
+higher, up to 79.1\% (OmegaUse, a 30B mixture-of-experts model). On Low, \ours{} is level with UI-TARS-7B (90.8\%)
+and 0.8 to 4.3 points below twelve models of 3B to 72B, the highest being UI-Genie-72B (94.8\%). Every other model
+generates text, and several generate a reasoning trace before each action; \ours{} answers every step in one forward
+pass.
 
 \subsection{AndroidControl-Curated}
 \label{sec:curated}
@@ -469,5 +491,26 @@ reduces, but does not remove, the risk of wrong actions, and such agents should 
 
 \bibliography{refs}
 \bibliographystyle{icml2026}
+
+\appendix
+\section{All reported AndroidControl results}
+\label{app:ac}
+\begin{table}[h]
+\centering
+\caption{Step success rate (\%) on the AndroidControl test set (8{,}444 steps), every model we found a reported value
+for. Rows of other models are the values reported in the papers listed in \cref{sec:ac}; prompts, action spaces and
+scorers differ between sources, so the comparison is approximate. Text: the model generates text. $^{\dagger}$500
+sampled steps. $^{\ddagger}$7{,}708 test steps. ``--'': not reported. Bold: best.}
+\label{tab:acfull}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}l r c r r@{}}
+\toprule
+Model & Size & Text & Low & High \\
+\midrule
+\inputrows{tables/tab_ac_rows.tex}
+\bottomrule
+\end{tabular}
+\end{table}
 
 \end{document}

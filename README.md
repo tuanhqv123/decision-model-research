@@ -11,22 +11,44 @@ Paper: [`papers/latex/dma-2b-androidcontrol/main.pdf`](papers/latex/dma-2b-andro
 
 ## Results
 
-AndroidControl test split, 8,444 steps, step success rate (%), InfiGUI-R1 evaluation code. DMA-2B is scored in
-AndroidControl's own action space (which has no "done" action); the base model as originally evaluated.
+AndroidControl test split (8,444 steps), InfiGUI-R1 evaluation code. **Type**: the action type is right.
+**Grounding**: for clicks with the right type, the click lands on the target element. **SR**: the whole step is right.
+DMA-2B is scored in AndroidControl's own action space (no "done"). Other rows are the values their papers report;
+"–" = not reported. This is every published GUI agent of up to 4B parameters.
 
-| Model | Low | High |
-|---|---|---|
-| d1-2B (base, not fine-tuned) | 59.8 | 40.2 |
-| **DMA-2B** | **90.5** | **74.2** |
+| Model | Size | How it is trained | Low Type | Low Grounding | **Low SR** | High Type | High Grounding | **High SR** |
+|---|---|---|---|---|---|---|---|---|
+| Qwen2.5-VL-3B | 3B | general VLM, prompted | – | – | 59.3 | – | – | 38.9 |
+| UI-R1-3B | 3B | RL | – | – | 66.4 | – | – | 45.4 |
+| GUI-R1-3B | 3B | RL | – | – | 64.4 | 58.0 | 56.2 | 46.6 |
+| MAI-UI-2B | 2B | SFT + online RL | – | – | – | – | – | 67.3 |
+| OS-Atlas-4B (7,708 steps) | 4B | SFT | 91.9 | 83.8 | 80.6 | 84.7 | 73.8 | 67.5 |
+| UI-TARS-2B | 2B | SFT | 98.1 | 87.3 | 89.3 | 81.2 | 78.4 | 68.9 |
+| InfiGUI-R1-3B | 3B | SFT + RL | 96.0 | 93.2 | 92.1 | 82.7 | 74.4 | 71.1 |
+| UI-Genie-3B | 3B | SFT, self-generated data | – | – | 93.8 | – | – | 72.9 |
+| GUI-SAGE-3B | 3B | RL | – | – | 93.4 | – | – | 75.4 |
+| d1-2B (base, not trained) | 2B | none | 80.0 | 76.9 | 59.8 | 63.6 | 63.1 | 40.2 |
+| **DMA-2B** | **2B** | **SFT** | 96.8 | 91.2 | **90.5** | **87.0** | **80.4** | **74.2** |
 
-- On AndroidControl-High, DMA-2B is the best reported 2B model (UI-TARS-2B 68.9, MAI-UI-2B 67.3) and is above several
-  7B–8B generative agents (AgentCPM-GUI-8B 69.2, OS-Atlas-7B 71.2, UI-TARS-7B 72.5, GUI-Owl-7B 72.8, MobileRL-9B
-  73.9). Four 3B–7B models are higher (UI-Genie-7B 74.5, GUI-SAGE-3B 75.4, UI-Venus-Navi-7B 76.1, GUI-SAGE-7B 76.8);
-  the best reported value is 79.1. The full comparison, with sources, is Table 1 of the paper. Other models' numbers
-  come from their papers, with different prompts and scorers, so the comparison is approximate.
+- **High (goal only):**
+  - DMA-2B is the best 2B model and second among all models of up to 4B (GUI-SAGE-3B, 75.4).
+  - It has the highest Type and Grounding of every model that reports them.
+- **Low (step instruction given):** InfiGUI-R1-3B, GUI-SAGE-3B and UI-Genie-3B are higher.
+- **Larger models:**
+  - On High, DMA-2B is above AgentCPM-GUI-8B, MAI-UI-8B, OS-Atlas-7B, UI-TARS-7B and GUI-Owl-7B.
+  - It is level with MobileRL-9B and UI-Genie-7B.
+  - Higher are UI-Venus-Navi-7B, GUI-SAGE-7B and six models of 30B or more, up to 79.1.
+  - Full table: appendix of the paper.
+- **Three training seeds:** Low 90.7 ± 0.2, High 74.0 ± 0.4.
+- **The comparison is approximate.** Other rows come from their papers, with their own prompts and scorers. They read
+  the screenshot, while DMA-2B also reads the accessibility element list.
+
+**Why this model, why 2B, how its training differs, and what a decision model cannot do:** see
+[`docs/WHY-DMA-2B.md`](docs/WHY-DMA-2B.md).
+
 On **AndroidControl-Curated** (arXiv 2510.18488: the same test steps, box-based grounding, rewritten tasks and extra
-valid actions), scored with the authors' rules as we re-implemented them (`benchmarks/train/score_curated.py`; a
-row-by-row check against the authors' released scoring code has not been run yet):
+valid actions), scored with the authors' rules as we re-implemented them (`benchmarks/train/score_curated.py`). A
+row-by-row comparison with the authors' own scoring functions gives the same verdict on every row:
 
 | Model | Easy | Hard (Box) | Hard |
 |---|---|---|---|
@@ -36,13 +58,16 @@ row-by-row check against the authors' released scoring code has not been run yet
 | **DMA-2B** | **89.7** | **73.6** | **77.0** |
 
 The reported models read the screenshot and a written history of step instructions; DMA-2B also reads the
-accessibility element list and its own previous actions.
+accessibility element list and the previous actions of the demonstration.
 
-- Confidence: on AndroidControl-High, a threshold on the action probability chosen on held-out episodes acts on 80%
-  of the steps with an error rate of 19% (target 20%).
-- Latency: one decision is one forward pass. On 500 AndroidControl-High steps over HTTP it took 123 ms at the median
-  (144 ms at the 95th percentile) on an otherwise idle RTX 4090, and 255 ms while another job kept the GPU busy.
-- One training seed; the paper lists the limits.
+- **Confidence:** on AndroidControl-High, a threshold on the action probability chosen on held-out episodes acts on
+  80.5% of the steps with a mean error rate of 19.0% (target 20%).
+- **Latency:** one decision is one forward pass. On 500 AndroidControl-High steps over HTTP it took 123 ms at the
+  median (144 ms at the 95th percentile) on one RTX 4090.
+- **Weights:** [tuanhqv123/DMA-2B](https://huggingface.co/tuanhqv123/DMA-2B). The branch `main` is the released model
+  (seed 0); seeds 1 and 2 are on branches `seed1` and `seed2` (`revision="seed1"`).
+- **Every prediction, score and training log:** dataset
+  [tuanhqv123/DMA-2B-results](https://huggingface.co/datasets/tuanhqv123/DMA-2B-results).
 
 ## Using DMA-2B as a phone agent
 

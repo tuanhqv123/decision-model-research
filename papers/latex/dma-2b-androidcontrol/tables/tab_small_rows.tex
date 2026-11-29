@@ -1,0 +1,14 @@
+\multicolumn{8}{@{}l}{\textit{Generative GUI agents up to 4B (screenshot in, action written as text)}} \\
+\quad Qwen2.5-VL-3B & 3B & general VLM, prompted & -- & -- & 59.3 & -- & -- & 38.9 \\
+\quad UI-R1-3B & 3B & RL & -- & -- & 66.4 & -- & -- & 45.4 \\
+\quad GUI-R1-3B & 3B & RL & -- & -- & 64.4 & 58.0 & 56.2 & 46.6 \\
+\quad MAI-UI-2B & 2B & SFT + online RL & -- & -- & -- & -- & -- & 67.3 \\
+\quad OS-Atlas-4B$^{\ddagger}$ & 4B & SFT & 91.9 & 83.8 & 80.6 & 84.7 & 73.8 & 67.5 \\
+\quad UI-TARS-2B & 2B & SFT & 98.1 & 87.3 & 89.3 & 81.2 & 78.4 & 68.9 \\
+\quad InfiGUI-R1-3B & 3B & SFT + RL & 96.0 & 93.2 & 92.1 & 82.7 & 74.4 & 71.1 \\
+\quad UI-Genie-3B & 3B & SFT, self-generated data & -- & -- & 93.8 & -- & -- & 72.9 \\
+\quad GUI-SAGE-3B & 3B & RL & -- & -- & 93.4 & -- & -- & 75.4 \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Decision models, one forward pass (screenshot and element list in)}} \\
+\quad d1-2B (base) & 2B & none & 80.0 & 76.9 & 59.8 & 63.6 & 63.1 & 40.2 \\
+\rowcolor{oursbg}\quad \textbf{\ours{}} & 2B & SFT (ours) & 96.8 & 91.2 & 90.5 & 87.0 & 80.4 & 74.2 \\
