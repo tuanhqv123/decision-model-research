@@ -26,12 +26,12 @@
 \newcommand{\base}{d1-2B}
 \makeatletter\newcommand{\inputrows}[1]{\@@input #1 }\makeatother
 
-\icmltitlerunning{Single-Pass Action Selection for Mobile GUI Control}
+\icmltitlerunning{Choose, Don't Generate}
 
 \begin{document}
 
 \twocolumn[
-  \icmltitle{Single-Pass Action Selection for Mobile GUI Control:\\A 2B Decision Model on AndroidControl}
+  \icmltitle{Choose, Don't Generate:\\Single-Pass Action Selection for Mobile GUI Agents}
 
   \begin{icmlauthorlist}
     \icmlauthor{Anonymous Author(s)}{anon}
@@ -45,17 +45,18 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-Most mobile GUI agents are vision-language models that write a reasoning trace and an action string at every
-step. A \emph{decision model} works differently: it reads the screenshot and the list of screen elements once and
-returns a probability for each possible answer in a single forward pass, without generating any text. We fine-tune the 2B decision model
-\base{} on the AndroidControl training split and call the result \ours{}. With the InfiGUI-R1 evaluation code,
-\ours{} reaches a step success rate of 90.5\% on AndroidControl-Low and 74.2\% on AndroidControl-High in
-AndroidControl's own action space, up from \BASELOW\% and \BASEHIGH\% for the base model; retraining with two other
-seeds gives the same result within one point. On AndroidControl-High this is the best reported result for a 2B model
-and above several generative agents of 7B to 8B parameters. On AndroidControl-Curated it reaches \CURLOW\% (Easy) and \CURHARD\% (Hard), above every model
-the benchmark's authors report. Because every answer comes with a probability, the agent can decide when to act and
-when to ask: with a threshold chosen on held-out episodes for a 20\% risk target, it acts on \OURSCOVTWENTY\% of the
-steps with a mean error rate of \OURSRISKTWENTY\%.
+Mobile GUI agents write each action as text, usually with a vision-language model that reasons first. We ask whether
+an agent needs to generate its actions at all. Choosing the next action is a choice among options the screen defines:
+an action type, an element on the screen, a scroll direction, an installed app, a span of the goal to type. We cast
+action selection as these choices and answer them with a decision model in one forward pass, so every output is an
+executable action and every answer has a probability. Fine-tuned on AndroidControl with data that mirrors the
+goal-only setting, a 2B decision model, \ours{}, chooses the next step as well as or better than many generative
+agents several times its size: given only the goal, it reaches 74.2\% step success, above twelve generative agents of 7B to 72B, with the
+highest action-type accuracy of the models that report it (87.0\%). Its pointing matches the best 7B agents; when a
+step instruction already names the action, it trails the best small generators (90.5\%). Three training seeds agree
+within one point, and on AndroidControl-Curated it is above every model the benchmark's authors report. Because each
+choice has a probability, a threshold chosen on held-out episodes lets the agent act on \OURSCOVTWENTY\% of the steps
+with a mean error rate of \OURSRISKTWENTY\% and ask on the rest; one decision takes 123\,ms.
 \end{abstract}
 
 %% ==================================================================
@@ -69,20 +70,29 @@ malformed output becomes a runtime error. Decoding is sequential, so each step t
 grows. And the agent gives no probability for its action, so the software around it cannot tell when to act,
 when to ask the user and when to stop.
 
-A decision model avoids all three \citep{typesafe2026,liquidd12026}. It receives a state and a set of typed
-questions and returns, for each question, a probability over a closed set of answers in one forward pass. The
-output always fits the schema, the cost is one forward pass, and every answer has a probability. This paper
-measures how well such a model selects phone actions on a standard benchmark, AndroidControl
-\citep{androidcontrol2024}, and how useful its probabilities are. Our contributions are:
+Does an agent need to generate its actions? Choosing the next action on a phone is a choice among options the
+screen defines: which kind of action, which element, which direction, which installed app, which words of the goal to
+type. A \emph{decision model} \citep{typesafe2026,liquidd12026} answers such typed questions directly: it returns, for
+each question, a probability over a closed set of answers in one forward pass. Its output always fits the schema, its
+cost is one forward pass, and every answer has a probability. The open question is accuracy: a single-pass chooser
+might be expected to be weaker than a model that generates and reasons, and the closest prior chooser stays below the
+7B generator it is compared with \citep{guijepa2026}.
+
+We test this on AndroidControl \citep{androidcontrol2024} with a deliberately small model, 2B parameters, the size that
+runs on a phone: if a 2B chooser matches generators several times its size, generating the action is not needed
+for this accuracy. It does, on the setting where the agent is given only the goal and must work out the next step itself. The
+model also reads the screen's accessibility element list, which most generative agents do not; we therefore claim that
+generating the action is not necessary, not that choosing alone causes the gain, and we show that the same input
+without our training scores far lower. Our contributions are:
 \begin{enumerate}
-  \item A single-pass decision interface for mobile GUI control built on an open decision model
-        (\cref{sec:method}): the action, the target element, the scroll direction, the app and any text to type
-        all come from one forward pass.
-  \item \ours{}, a 2B decision model fine-tuned on the full AndroidControl training split, with 90.5\% (Low) and
-        74.2\% (High) step success, against \BASELOW\% and \BASEHIGH\% for the base model, and the same result
-        across training seeds (\cref{sec:results}).
-  \item A study of the action probability as a control signal: how well it ranks errors, and which error rate a
-        threshold chosen on held-out episodes achieves (\cref{sec:confidence}).
+  \item A formulation of mobile GUI action selection as typed choices answered in one forward pass
+        (\cref{sec:method}): the action, the target element, the scroll direction, the app and the text to type,
+        each with a probability and none of them free text.
+  \item Evidence that choosing is enough (\cref{sec:results}): \ours{} reaches 74.2\% step success on
+        AndroidControl-High, above twelve generative agents of 7B to 72B and stable across seeds. The gain is in
+        deciding what to do next, not in pointing, which is why it leads when only the goal is given and trails when
+        a step instruction names the action (\cref{sec:why}).
+  \item An ask gate from the model's own probability with a finite-sample risk guarantee (\cref{sec:confidence}).
 \end{enumerate}
 
 %% ==================================================================
@@ -523,10 +533,10 @@ action (\cref{sec:ablations}). The gate of \cref{sec:confidence} assumes that ca
 the same distribution.
 
 \section{Conclusion}
-A 2B decision model that answers typed questions in one forward pass, with no generated tokens, reaches 90.5\% and
-74.2\% step success on AndroidControl-Low and High, up from \BASELOW\% and \BASEHIGH\% for its base model, and the result
-holds across training seeds. On High it is the best reported 2B model and above several generative agents of 7B to 8B
-parameters. With its action probability as a gate it acts on \OURSCOVTWENTY\% of the steps at a mean error
+A phone agent does not need to generate its actions. A 2B decision model that chooses the action type, the element,
+the direction, the app and the text in one forward pass reaches 74.2\% step success on AndroidControl-High, above
+twelve generative agents of 7B to 72B, and 90.5\% on Low, and the result holds across training seeds. Its advantage
+is in deciding what to do next; its pointing matches the best 7B agents. With its action probability as a gate it acts on \OURSCOVTWENTY\% of the steps at a mean error
 rate of \OURSRISKTWENTY\%, which gives an agent a simple rule for when to ask. Half of the remaining errors on High are
 in the action type and most of the rest are clicks on the wrong element, so the next gains lie in choosing the
 element and in telling when a screen is still loading.
