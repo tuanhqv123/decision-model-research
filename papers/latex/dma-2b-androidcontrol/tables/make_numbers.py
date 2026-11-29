@@ -130,6 +130,31 @@ def seed_rows():
     return "\n".join(rows) + "\n"
 
 
+def type_rows():
+    """tables/tab_types_rows.tex: step success by the gold action's type, base model and ours, Low and High."""
+    res = os.path.join(ROOT, "benchmarks/results")
+    files = {("ours", "low"): "2026-11-16-ac-noterm/perstep-ours_actest_low_noterm.jsonl",
+             ("ours", "high"): "2026-11-16-ac-noterm/perstep-ours_actest_noterm.jsonl",
+             ("base", "low"): "2026-11-12-base/perstep-base_actest_low.jsonl",
+             ("base", "high"): "2026-11-12-base/perstep-base_actest.jsonl"}
+    acc = {}
+    for key, f in files.items():
+        for r in map(json.loads, open(os.path.join(res, f))):
+            c = acc.setdefault((key, r["gt"]["action"]), [0, 0])
+            c[0] += 1
+            c[1] += bool(r["exact_match"])
+    names = [("click", "Click"), ("swipe", "Scroll"), ("type", "Type text"), ("open", "Open app"), ("wait", "Wait"),
+             ("system_button", "Back / Home")]
+    total = sum(acc[(("ours", "low"), g)][0] for g, _ in names) + acc.get((("ours", "low"), "long_press"), [0])[0]
+    rows = []
+    for g, label in names:
+        n = acc[(("ours", "low"), g)][0]
+        v = [100 * acc[((m, sp), g)][1] / acc[((m, sp), g)][0] for sp in ("low", "high") for m in ("base", "ours")]
+        rows.append(f"{label} & {100 * n / total:.1f} & " + " & ".join(f"{x:.1f}" for x in v) + " \\\\")
+    return "\n".join(rows) + "\n"
+
+
+open(os.path.join(HERE, "tab_types_rows.tex"), "w").write(type_rows())
 open(os.path.join(HERE, "tab_seeds_rows.tex"), "w").write(seed_rows())
 out = "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(macros().items())) + "\n"
 open(os.path.join(HERE, "numbers.tex"), "w").write(out)

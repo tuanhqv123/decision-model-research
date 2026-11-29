@@ -14,7 +14,8 @@ Paper: [`papers/latex/dma-2b-androidcontrol/main.pdf`](papers/latex/dma-2b-andro
 AndroidControl test split (8,444 steps), InfiGUI-R1 evaluation code. **Type**: the action type is right.
 **Grounding**: for clicks with the right type, the click lands on the target element. **SR**: the whole step is right.
 DMA-2B is scored in AndroidControl's own action space (no "done"). Other rows are the values their papers report;
-"–" = not reported. This is every published GUI agent of up to 4B parameters.
+"–" = not reported. The table lists every published GUI agent of up to 4B parameters, and every larger one that
+scores lower than DMA-2B on AndroidControl-High.
 
 | Model | Size | How it is trained | Low Type | Low Grounding | **Low SR** | High Type | High Grounding | **High SR** |
 |---|---|---|---|---|---|---|---|---|
@@ -27,17 +28,28 @@ DMA-2B is scored in AndroidControl's own action space (no "done"). Other rows ar
 | InfiGUI-R1-3B | 3B | SFT + RL | 96.0 | 93.2 | 92.1 | 82.7 | 74.4 | 71.1 |
 | UI-Genie-3B | 3B | SFT, self-generated data | – | – | 93.8 | – | – | 72.9 |
 | GUI-SAGE-3B | 3B | RL | – | – | 93.4 | – | – | 75.4 |
+| *Larger models that score lower on High:* | | | | | | | | |
+| Qwen2.5-VL-7B / -72B | 7B / 72B | general VLM, prompted | – | – | 62.5 / 93.7 | – | – | 47.1 / 67.4 |
+| GUI-R1-7B | 7B | RL | – | – | 66.5 | 71.6 | 65.6 | 51.7 |
+| Aguvis-7B / -72B (500 steps) | 7B / 72B | SFT | – | – | 80.5 / 84.4 | – | – | 61.5 / 66.4 |
+| MAI-UI-8B | 8B | SFT + online RL | – | – | – | – | – | 69.1 |
+| AgentCPM-GUI-8B | 8B | SFT + RL | 94.4 | – | 90.2 | 77.7 | – | 69.2 |
+| OS-Atlas-7B (7,708 steps) | 7B | SFT | 93.6 | 88.0 | 85.2 | 85.2 | 78.5 | 71.2 |
+| MobileRL-7B / -9B | 7B / 9B | SFT + online RL | – | – | 91.4 / 94.3 | – | – | 71.3 / 73.9 |
+| UI-TARS-7B | 7B | SFT | 98.0 | 89.3 | 90.8 | 83.7 | 80.5 | 72.5 |
+| GUI-Owl-7B | 7B | SFT + RL | – | – | – | – | – | 72.8 |
 | d1-2B (base, not trained) | 2B | none | 80.0 | 76.9 | 59.8 | 63.6 | 63.1 | 40.2 |
 | **DMA-2B** | **2B** | **SFT** | 96.8 | 91.2 | **90.5** | **87.0** | **80.4** | **74.2** |
 
 - **High (goal only):**
-  - DMA-2B is the best 2B model and second among all models of up to 4B (GUI-SAGE-3B, 75.4).
-  - It has the highest Type and Grounding of every model that reports them.
+  - DMA-2B is the best 2B model and scores higher than twelve larger models of 7B–72B.
+  - It is second among all models of up to 4B (GUI-SAGE-3B, 75.4).
+  - Its lead comes from deciding **what to do next**: Type 87.0, above every model listed and above UI-TARS-72B (85.2).
+  - Its pointing (Grounding 80.4) matches the best 7B models.
 - **Low (step instruction given):** InfiGUI-R1-3B, GUI-SAGE-3B and UI-Genie-3B are higher.
-- **Larger models:**
-  - On High, DMA-2B is above AgentCPM-GUI-8B, MAI-UI-8B, OS-Atlas-7B, UI-TARS-7B and GUI-Owl-7B.
-  - It is level with MobileRL-9B and UI-Genie-7B.
-  - Higher are UI-Venus-Navi-7B, GUI-SAGE-7B and six models of 30B or more, up to 79.1.
+- **Models above DMA-2B on High:**
+  - UI-Genie-7B is level (74.2).
+  - UI-Venus-Navi-7B, GUI-SAGE-7B and six models of 30B or more are higher, up to 79.1.
   - Full table: appendix of the paper.
 - **Three training seeds:** Low 90.7 ± 0.2, High 74.0 ± 0.4.
 - **The comparison is approximate.** Other rows come from their papers, with their own prompts and scorers. They read

@@ -8,6 +8,25 @@ labelled:
 
 The costs in the last sections are as real as the gains.
 
+## In one minute
+
+- **What DMA-2B is.** A 2B model that looks at the phone screen and the list of on-screen elements and answers, in one
+  pass, which action to take and on which element, with a probability. It writes no text.
+- **What it achieves.** On AndroidControl-High, where only the goal is given, it scores 74.2%. That is the best of any
+  2B model and higher than twelve larger models of 7B–72B. On AndroidControl-Low it is good (90.5%) but not the best.
+- **Why it wins on High.**
+  - It is best at deciding **what to do next** (right kind of action on 87.0% of steps, more than UI-TARS-7B and -72B).
+  - It points **as well as the best 7B models**: it chooses from the element list instead of guessing pixels.
+  - It never invents app names or text: it picks apps from the installed list and copies text from the goal.
+- **What made it work.** The training data, not the input alone. The untrained model with the same input scores only
+  40.2% on High. The training data imitates the High situation, groups instructions into small sub-goals with a "done"
+  step, and shows whether each past action changed the screen.
+- **What it cannot do.**
+  - It needs the element list.
+  - It cannot write new text or plan a whole task; an LLM does that in our agent.
+  - It has no drag action.
+  - Its confidence is over-confident and needs a threshold calibrated on held-out data.
+
 ## 1. The problem we were solving
 
 A phone agent has to choose, at every step, one action on the current screen: tap this element, type this text,
@@ -68,85 +87,132 @@ Why d1-2B in particular:
 - **Small did not cost accuracy on the harder setting.** Among published results, DMA-2B is the best 2B model on
   AndroidControl-High (next section).
 
-## 5. How it compares
+## 5. How it compares, and why it wins where it wins
 
-### 5.1 Against every published GUI agent of up to 4B (the fair size class)
+### 5.1 The comparison
 
-AndroidControl test split, 8,444 steps, InfiGUI-R1 evaluation code.
-- **Type**: the action type is right.
-- **Grounding**: for click and long-press steps with the right type, the click lands on the target element.
-- **SR**: the whole step is right.
+AndroidControl test set: 8,444 steps from real phone tasks. For each step the model sees the screen and must give the
+next action. It is scored with the same evaluation code (InfiGUI-R1's) for DMA-2B.
+- **Low**: the model is told the step ("Click on the rename option").
+- **High**: the model is only told the overall goal ("Rename the Flowers folder to Flora"). This is the harder
+  setting.
+- **Type**: the kind of action is right (click, scroll, type, open app, wait, back).
+- **Grounding**: for a click with the right type, it hits the right element.
+- **SR**: the whole step is right. This is the main number.
 
-Other rows are **reported** by their papers; Type and Grounding come from InfiGUI-R1's Table 3. "–" means not reported.
-‡ means scored on 7,708 test steps.
+Other rows are **reported** by their papers. "–" means not reported. † means 500 sampled steps; ‡ means 7,708 steps.
+The table lists every published GUI agent of up to 4B, and **every larger model whose High SR is below DMA-2B's**.
 
 | Model | Size | How it is trained | Low Type | Low Grounding | **Low SR** | High Type | High Grounding | **High SR** |
 |---|---|---|---|---|---|---|---|---|
+| *Up to 4B* | | | | | | | | |
 | Qwen2.5-VL-3B | 3B | general VLM, prompted | – | – | 59.3 | – | – | 38.9 |
 | UI-R1-3B | 3B | RL | – | – | 66.4 | – | – | 45.4 |
 | GUI-R1-3B | 3B | RL | – | – | 64.4 | 58.0 | 56.2 | 46.6 |
 | MAI-UI-2B | 2B | SFT + online RL | – | – | – | – | – | 67.3 |
 | OS-Atlas-4B‡ | 4B | SFT | 91.9 | 83.8 | 80.6 | 84.7 | 73.8 | 67.5 |
-| UI-TARS-2B | 2B | SFT | **98.1** | 87.3 | 89.3 | 81.2 | 78.4 | 68.9 |
-| InfiGUI-R1-3B | 3B | SFT + RL | 96.0 | **93.2** | 92.1 | 82.7 | 74.4 | 71.1 |
-| UI-Genie-3B | 3B | SFT, self-generated data | – | – | **93.8** | – | – | 72.9 |
-| GUI-SAGE-3B | 3B | RL | – | – | 93.4 | – | – | **75.4** |
-| d1-2B (our base, not trained) | 2B | none | 80.0 | 76.9 | 59.8 | 63.6 | 63.1 | 40.2 |
-| **DMA-2B (ours)** | **2B** | **SFT** | 96.8 | 91.2 | 90.5 | **87.0** | **80.4** | 74.2 |
+| UI-TARS-2B | 2B | SFT | 98.1 | 87.3 | 89.3 | 81.2 | 78.4 | 68.9 |
+| InfiGUI-R1-3B | 3B | SFT + RL | 96.0 | 93.2 | 92.1 | 82.7 | 74.4 | 71.1 |
+| UI-Genie-3B | 3B | SFT, self-generated data | – | – | 93.8 | – | – | 72.9 |
+| GUI-SAGE-3B | 3B | RL | – | – | 93.4 | – | – | 75.4 |
+| *Larger, but lower than DMA-2B on High* | | | | | | | | |
+| Qwen2.5-VL-7B | 7B | general VLM, prompted | – | – | 62.5 | – | – | 47.1 |
+| GUI-R1-7B | 7B | RL | – | – | 66.5 | 71.6 | 65.6 | 51.7 |
+| Aguvis-7B† | 7B | SFT | – | – | 80.5 | – | – | 61.5 |
+| Aguvis-72B† | 72B | SFT | – | – | 84.4 | – | – | 66.4 |
+| Qwen2.5-VL-72B | 72B | general VLM, prompted | – | – | 93.7 | – | – | 67.4 |
+| MAI-UI-8B | 8B | SFT + online RL | – | – | – | – | – | 69.1 |
+| AgentCPM-GUI-8B | 8B | SFT + RL | 94.4 | – | 90.2 | 77.7 | – | 69.2 |
+| OS-Atlas-7B‡ | 7B | SFT | 93.6 | 88.0 | 85.2 | 85.2 | 78.5 | 71.2 |
+| MobileRL-7B | 7B | SFT + online RL | – | – | 91.4 | – | – | 71.3 |
+| UI-TARS-7B | 7B | SFT | 98.0 | 89.3 | 90.8 | 83.7 | 80.5 | 72.5 |
+| GUI-Owl-7B | 7B | SFT + RL | – | – | – | – | – | 72.8 |
+| MobileRL-9B | 9B | SFT + online RL | – | – | 94.3 | – | – | 73.9 |
+| *Decision models (this work)* | | | | | | | | |
+| d1-2B (base, not trained) | 2B | none | 80.0 | 76.9 | 59.8 | 63.6 | 63.1 | 40.2 |
+| **DMA-2B** | **2B** | **SFT** | 96.8 | 91.2 | 90.5 | **87.0** | 80.4 | **74.2** |
 
-How to read it:
-- **High (only the goal is given), the harder setting.**
-  - DMA-2B is the **best 2B model**: 74.2 against UI-TARS-2B 68.9 and MAI-UI-2B 67.3.
-  - It is **second among all models of up to 4B**, after GUI-SAGE-3B (75.4).
-  - It has the **highest Type (87.0)** and the **highest Grounding (80.4)** of every model that reports them. It
-    chooses the right kind of action more often, and when it does, it hits the right element more often.
-- **Low (the step instruction says what to do).**
-  - DMA-2B (90.5) is above UI-TARS-2B (89.3) and OS-Atlas-4B (80.6).
-  - It is below InfiGUI-R1-3B (92.1), GUI-SAGE-3B (93.4) and UI-Genie-3B (93.8).
-  - UI-TARS-2B is better at the action type (98.1 against 96.8) and InfiGUI-R1-3B at the target (93.2 against 91.2).
-- The 95% interval of our scores is 89.7–91.3 (Low) and 73.1–75.3 (High). Three training seeds give 90.7 ± 0.2 and
-  74.0 ± 0.4, so the result is not a lucky run (`seeds_summary.json`).
+The short version:
+- **High:** DMA-2B is the **best 2B model** and scores **higher than twelve larger models (7B–72B)**.
+  - It is second among models of up to 4B, after GUI-SAGE-3B (75.4).
+  - UI-Genie-7B is level (74.2).
+  - UI-Venus-Navi-7B, GUI-SAGE-7B and six models of 30B or more are higher, up to 79.1. The full list is in the
+    paper's appendix.
+- **Low:** DMA-2B (90.5) beats UI-TARS-2B and OS-Atlas, but several 3B models and many large ones are higher.
+- **Seeds:** three seeds give 90.7 ± 0.2 and 74.0 ± 0.4, so the result is not luck.
 
-### 5.2 Against larger models (summary; full list in the paper's appendix table)
+### 5.2 The essence: what a step needs, and which part DMA-2B does better
 
-- **On High, DMA-2B is above five 7–8B generative agents**: AgentCPM-GUI-8B 69.2, MAI-UI-8B 69.1, OS-Atlas-7B 71.2,
-  UI-TARS-7B 72.5 and GUI-Owl-7B 72.8.
-  - It is level with MobileRL-9B (73.9) and UI-Genie-7B (74.2).
-  - Higher are UI-Venus-Navi-7B 76.1, GUI-SAGE-7B 76.8, and six of the eight models of 30B or more, up to 79.1.
-- **On Low,** DMA-2B is 0.8–4.3 points below twelve models of 3–72B.
-- **On AndroidControl-Curated, DMA-2B is above every model the benchmark's authors report:** 89.7 (Easy), 73.6 (Hard,
-  box) and 77.0 (Hard). Our scorer gives the same verdict as the authors' scoring functions on every row
-  (`curated_official_diff.json`).
+Every step is two decisions:
+1. **What to do next.** Click, scroll, type, open an app, wait or go back. This is the **Type** column.
+2. **The details.** Which element, which direction, which app, which text. For clicks, this is the **Grounding**
+   column.
 
-### 5.3 Why the comparison is approximate
+DMA-2B's advantage is almost entirely in **decision 1, when only the goal is given**:
 
-The other rows come from their own papers, with their own prompts and scorers. They also use **different inputs**:
-they read the screenshot and write the action as text, while DMA-2B also reads the accessibility element list and
-chooses an element. We did not re-run them.
+- **What to do next: clearly better.**
+  - On High, DMA-2B picks the right kind of action on **87.0%** of steps. That is higher than every model in the table
+    that reports it, including the 7B UI-TARS (83.7) and OS-Atlas (85.2), and the 72B UI-TARS (85.2).
+  - On Low, the instruction already says what to do, so every model is at 92–98% and there is nothing to win. **That
+    is why DMA-2B's lead is on High and not on Low.**
+  - Why it is good at this:
+    - Its training data imitates the High situation: a third of the training tasks show only the goal.
+    - Every past action is shown with its effect ("screen changed" / "no change"), so the model can tell whether its
+      last tap worked.
+  - We have not trained a variant without these two features, so this explanation is supported, not proven.
+- **Where to click: as good as the best 7B models, not better.**
+  - On High its clicks hit the right element 80.4% of the time: UI-TARS-7B 80.5, UI-TARS-72B 81.5.
+  - On Low, 91.2 against 93.2 for InfiGUI-R1-3B.
+  - Choosing from the list of on-screen elements, like a multiple-choice question, lets a 2B model point as well as 7B
+    models that must find the right spot from pixels alone.
+- **Apps and text: almost never wrong in form.** The app is picked from the installed-app list, and the text is copied
+  from the goal. The model cannot invent a non-existent app or misspell the text.
+  - Open-app steps are right **97.9%** (Low) and **91.8%** (High).
+  - Typing steps are right 95.3% and 80.5%.
 
-### 5.4 How our training differs, and which parts explain the result
+What training changed, by kind of action. Same input and same questions; only the weights differ. Step success (%):
+
+| Correct action | Share of steps | Low, base → DMA-2B | High, base → DMA-2B |
+|---|---|---|---|
+| Click | 60.1 | 64.9 → 88.5 | 43.8 → 73.2 |
+| Scroll | 14.3 | 24.4 → 92.3 | 11.8 → 75.7 |
+| Type text | 7.5 | 92.9 → 95.3 | 73.4 → 80.5 |
+| Open app | 7.2 | 77.8 → 97.9 | 59.0 → 91.8 |
+| Wait | 6.7 | 25.4 → 88.2 | 25.4 → 63.7 |
+| Back / Home | 4.1 | 73.2 → 97.1 | 17.2 → 59.8 |
+
+- **Biggest gains:** scrolling, waiting, going back and clicking. These are the "what to do next" decisions.
+- **Smallest gain:** typing. Copying text from the goal already worked before training.
+- **Still weakest on High:** waiting for a screen that is still loading (63.7%) and going back (59.8%).
+
+### 5.3 How our training differs from theirs
 
 | | Generative GUI agents above | DMA-2B |
 |---|---|---|
 | Input | screenshot; history as text | screenshot **and accessibility element list**; previous actions with their effect ("screen changed" / "no change") |
 | Output | the action written as text, often after a reasoning trace | **one forward pass**, a probability for every option |
 | Click target | a point (x, y) on the image | **an element** of the list |
-| Training | SFT on GUI trajectories, often followed by RL (GRPO-style rule rewards or online RL) | **SFT only**, one epoch, no RL, no reasoning traces |
-| Training data | the step instruction or the goal per step | the **full** AndroidControl training split (13,594 episodes, 88,308 steps) rebuilt with: 34% of episodes goal-only (as in High); **local goals** of 1–4 consecutive instructions, each followed by a **"done" row**; steps that continue an instruction **repeated 3×** (116,139 rows) |
+| Training | SFT on GUI trajectories, often followed by RL (rule rewards or online RL) | **SFT only**, one epoch, no RL, no reasoning traces |
+| Training data | the step instruction or the goal per step | the **full** AndroidControl training split (13,594 episodes, 88,308 steps), rebuilt with: 34% of episodes goal-only (as in High); **local goals** of 1–4 consecutive instructions, each followed by a **"done" row**; steps that continue an instruction **repeated 3×** (116,139 rows) |
 
-Which of these differences explain the result, with evidence:
-1. **The input and the interface alone do not.** The base model d1-2B reads exactly the same screenshot and element
-   list and answers the same questions, yet scores 59.8 / 40.2. Training is what adds 30.7 and 34.0 points (paired 95%
-   intervals 29.4–32.1 and 32.6–35.5).
-2. **The design of the training data does.** Our earlier recipe, a curated 40k-row subset without local goals, gave
-   89.3 / 69.7. The final recipe gives 90.5 / 74.2: **+4.5 points on High** (paper, ablation table). The final recipe
-   differs in two ways at once: the full training split instead of a subset, and local goals with "done" rows. The
-   ablation does not separate the two.
-3. **Removing "done" at test time adds 3.7 points on Low.** AndroidControl has no "done" action, so the model's "done"
-   answer is removed and its next-best action is used (paper §3.3, §8).
-4. **Choosing an element instead of a point** means a click cannot fall between elements. This is consistent with
-   DMA-2B's higher High grounding (80.4 against at most 78.4), but we have not trained a pixel-pointing DMA-2B to
-   measure this part on its own.
+What is proven about which difference matters:
+1. **The input and interface alone are not enough.** The untrained base model has the same input and the same
+   questions and scores 59.8 / 40.2. Training adds 30.7 and 34.0 points (paired 95% intervals 29.4–32.1 and
+   32.6–35.5).
+2. **The training-data design matters.**
+   - Our earlier recipe, a curated 40k-row subset without local goals, scored 89.3 / 69.7. The final recipe scores
+     90.5 / 74.2: **+4.5 on High**.
+   - The final recipe changed two things at once, the full split and the local goals with "done" rows. The ablation
+     does not separate them.
+3. **Removing "done" at test time adds 3.7 points on Low.** AndroidControl has no "done" action, so the model's
+   "done" answer is replaced by its next-best action.
+4. **Not separately measured:** whether choosing an element rather than a point, or the goal-only share, causes the
+   gain by itself.
+
+### 5.4 Why the comparison is approximate
+
+The other rows come from their own papers, with their own prompts and scorers, and **different inputs**. They read the
+screenshot and write the action as text; DMA-2B also reads the accessibility element list. We did not re-run them.
 
 ## 6. What the choice costs
 

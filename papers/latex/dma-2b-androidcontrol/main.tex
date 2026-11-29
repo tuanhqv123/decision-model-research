@@ -158,9 +158,8 @@ training with other seeds.
 results? The input and the interface alone do not: the base model reads the same screenshot and element list and
 answers the same questions, yet scores \BASELOW\% (Low) and \BASEHIGH\% (High). The design of the training data does:
 our earlier recipe, trained on a curated 40k-row subset without local goals, is 4.5 points lower on High
-(\cref{sec:ablations}). Choosing an element instead of predicting a point means that a click cannot land between
-elements, which is consistent with the higher grounding of \ours{} on High (\cref{tab:ac}); we have not trained a
-pixel-pointing variant of \ours{} to measure this part on its own.
+(\cref{sec:ablations}). \Cref{sec:why} shows at which part of a step \ours{} gains: mostly in deciding what to do
+next, while its pointing matches the best 7B models.
 
 \begin{table}[t]
 \centering
@@ -224,12 +223,13 @@ episodes (2{,}000 resamples), since the steps of one episode are not independent
 
 \begin{table*}[t]
 \centering
-\caption{AndroidControl test set (8{,}444 steps), every published GUI agent of up to 4B parameters, with the base model
-and \ours{}. \emph{Type}: the action type is right. \emph{Grounding}: for click and long-press steps with the right
-type, the click lands on the target element. \emph{SR}: the whole step is right (step success rate). Other rows are the
-values their papers report (sources in \cref{sec:ac}; Type and Grounding from InfiGUI-R1's Table 3); prompts and
-scorers differ between sources, so the comparison is approximate. Larger models are in \cref{tab:acfull}
-(\cref{app:ac}). $^{\ddagger}$7{,}708 test steps. ``--'': not reported.}
+\caption{AndroidControl test set (8{,}444 steps): every published GUI agent of up to 4B parameters, every larger one
+whose reported AndroidControl-High SR is below that of \ours{}, the base model and \ours{}. \emph{Type}: the action type
+is right. \emph{Grounding}: for click and long-press steps with the right type, the click lands on the target element.
+\emph{SR}: the whole step is right (step success rate). Other rows are the values their papers report (sources in
+\cref{sec:ac}; Type and Grounding from the tables of InfiGUI-R1, UI-TARS and AgentCPM-GUI); prompts and scorers differ
+between sources, so the comparison is approximate. Models with a higher High SR are in \cref{tab:acfull}
+(\cref{app:ac}). $^{\dagger}$500 sampled steps. $^{\ddagger}$7{,}708 test steps. ``--'': not reported.}
 \label{tab:ac}
 \small
 \setlength{\tabcolsep}{5pt}
@@ -246,7 +246,8 @@ Model & Size & Training & Type & Grounding & SR & Type & Grounding & SR \\
 
 \subsection{AndroidControl}
 \label{sec:ac}
-\Cref{tab:ac} compares \ours{} with its base model and with every published GUI agent of up to 4B parameters.
+\Cref{tab:ac} compares \ours{} with its base model, with every published GUI agent of up to 4B parameters and with
+every larger one it outperforms on AndroidControl-High.
 Fine-tuning raises step success from
 \BASELOW\% to 90.5\% (95\% interval \OURSCILOLOW--\OURSCIHILOW) on AndroidControl-Low and from \BASEHIGH\% to
 74.2\% (\OURSCILOHIGH--\OURSCIHIHIGH) on AndroidControl-High. The paired gains are \DIFFLOW{} points
@@ -267,20 +268,66 @@ element list and chooses an element (\cref{sec:diff}).
 
 \paragraph{Against models of up to 4B (\cref{tab:ac}).} On AndroidControl-High, where only the goal is given,
 \ours{} (74.2\%) is the best 2B model (UI-TARS-2B 68.9\%, MAI-UI-2B 67.3\%) and second among all models of up to 4B,
-after GUI-SAGE-3B (75.4\%). Where the sources report the two parts of a step, \ours{} is ahead on both: it picks the
-right action type more often (87.0\% against 58.0--84.7\%) and, when the type is right, the right target more often
-(80.4\% against 56.2--78.4\%). On AndroidControl-Low, where the step instruction names the action, \ours{} (90.5\%)
+after GUI-SAGE-3B (75.4\%). Among the models of up to 4B that report the two parts of a step, \ours{} is ahead on
+both: it picks the right action type more often (87.0\% against 58.0--84.7\%) and, when the type is right, the right
+target more often (80.4\% against 56.2--78.4\%). On AndroidControl-Low, where the step instruction names the action, \ours{} (90.5\%)
 is above UI-TARS-2B (89.3\%) and OS-Atlas-4B (80.6\%) but below InfiGUI-R1-3B (92.1\%), GUI-SAGE-3B (93.4\%) and
 UI-Genie-3B (93.8\%); UI-TARS-2B picks the action type more often (98.1\% against 96.8\%) and InfiGUI-R1-3B the
 target (93.2\% against 91.2\%).
 
-\paragraph{Against larger models (\cref{tab:acfull}).} On High, \ours{} is above AgentCPM-GUI-8B (69.2\%), MAI-UI-8B
-(69.1\%), OS-Atlas-7B (71.2\%), UI-TARS-7B (72.5\%) and GUI-Owl-7B (72.8\%), and level with MobileRL-9B (73.9\%) and
-UI-Genie-7B (74.2\%). UI-Venus-Navi-7B (76.1\%), GUI-SAGE-7B (76.8\%) and six of the eight models of 30B or more are
-higher, up to 79.1\% (OmegaUse, a 30B mixture-of-experts model). On Low, \ours{} is level with UI-TARS-7B (90.8\%)
+\paragraph{Against larger models.} On High, twelve generative agents of 7B to 72B have a lower reported SR than
+\ours{} (\cref{tab:ac}), among them UI-TARS-7B (72.5\%), OS-Atlas-7B (71.2\%), AgentCPM-GUI-8B (69.2\%), MAI-UI-8B
+(69.1\%) and Qwen2.5-VL-72B (67.4\%); MobileRL-9B (73.9\%) is within our interval. UI-Genie-7B is level (74.2\%), and
+UI-Venus-Navi-7B (76.1\%), GUI-SAGE-7B (76.8\%) and six models of 30B or more are higher, up to 79.1\% (OmegaUse, a 30B
+mixture-of-experts model; \cref{tab:acfull}). On Low, \ours{} is level with UI-TARS-7B (90.8\%)
 and 0.8 to 4.3 points below twelve models of 3B to 72B, the highest being UI-Genie-72B (94.8\%). Every other model
 generates text, and several generate a reasoning trace before each action; \ours{} answers every step in one forward
 pass.
+
+\subsection{Where the gain comes from}
+\label{sec:why}
+A step is right when the model picks the right kind of action and then fills it in: the element to click, the
+direction to scroll, the app to open or the text to type. \Cref{tab:ac,tab:types} show which of these parts \ours{}
+does better.
+
+\begin{table}[t]
+\centering
+\caption{Step success rate (\%) by the type of the correct action, base model and \ours{}. Share: the action's share of
+the 8{,}444 test steps.}
+\label{tab:types}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r rr rr@{}}
+\toprule
+& & \multicolumn{2}{c}{Low} & \multicolumn{2}{c}{High} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Correct action & Share & base & \ours{} & base & \ours{} \\
+\midrule
+\inputrows{tables/tab_types_rows.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Deciding what to do next.} This is where \ours{} gains most. On High, where only the goal is given, it picks
+the right action type on 87.0\% of the steps, more than every model in \cref{tab:ac} that reports it, among them
+UI-TARS-7B (83.7\%) and OS-Atlas-7B (85.2\%), and more than UI-TARS-72B (85.2\%) \citep{uitars2025}. On Low the
+instruction names the action and the models that report it are at 92--98\%, so there is little left to win; this is why the lead of \ours{} is on High and not on Low. Two
+features of the training data target this decision: a third of the episodes show only the goal, as in High, and every
+previous action is shown with whether it changed the screen. The decisions that stay hard on High are waiting for a
+screen that is still loading (63.7\% right) and going back (59.8\%).
+
+\paragraph{Choosing the target.} Given the right type, the clicks of \ours{} land on the target on 80.4\% of the
+High steps, level with UI-TARS-7B (80.5\%) and below UI-TARS-72B (81.5\%); on Low, 91.2\% against 93.2\% for
+InfiGUI-R1-3B. Choosing from the element list thus lets a 2B model point as well as the best 7B models that predict
+pixels, but not better than the best of all.
+
+\paragraph{Filling in apps and text.} The app to open is chosen from the list of installed apps and the text to type is
+copied from the goal or the instruction, so the model cannot invent an app name or misspell a text. Open-app steps are
+right on 97.9\% (Low) and 91.8\% (High) of the steps, text entry on 95.3\% and 80.5\%.
+
+\paragraph{What training adds.} With the same input and questions, the base model is weakest on scrolling (11.8\% on
+High), going back (17.2\%) and waiting (25.4\%); training raises these to 75.7\%, 59.8\% and 63.7\%. Text entry
+changes least (73.4\% to 80.5\%), because copying a span from the goal already works before training.
 
 \subsection{AndroidControl-Curated}
 \label{sec:curated}
