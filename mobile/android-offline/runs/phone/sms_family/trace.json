@@ -1,0 +1,94 @@
+{
+ "task": "sms_family",
+ "goal": "In Messages, start a chat with \"0912345678\", type the message \"I will be home at 8 pm\", then tap the send button.",
+ "success": true,
+ "end": "model declared done",
+ "seconds": 226.5,
+ "t0": 1798055065.4079099,
+ "t1": 1798055291.8707662,
+ "network": "connect: Network is unreachable",
+ "steps": [
+  {
+   "t": 1798055065.407955,
+   "t_act": 1798055115.414739,
+   "by": "DMA-2B",
+   "desc": "open_app messages",
+   "action": "open_app",
+   "p": 0.986,
+   "done_p": 0.0,
+   "tokens": 2301,
+   "elements": 16,
+   "model_s": 48.8
+  },
+  {
+   "t": 1798055118.132208,
+   "t_act": 1798055152.02849,
+   "by": "DMA-2B",
+   "desc": "click Start chat",
+   "action": "click",
+   "p": 0.945,
+   "done_p": 0.001,
+   "tokens": 2085,
+   "elements": 9,
+   "model_s": 32.8
+  },
+  {
+   "t": 1798055153.632607,
+   "t_act": 1798055187.7774668,
+   "by": "DMA-2B",
+   "desc": "type \"0912345678\" into Type a name, phone number, or email",
+   "action": "type_text",
+   "p": 0.44,
+   "done_p": 0.005,
+   "tokens": 2269,
+   "elements": 14,
+   "model_s": 33.6
+  },
+  {
+   "t": 1798055190.718566,
+   "t_act": 1798055224.823152,
+   "by": "DMA-2B",
+   "desc": "type \"I will be home at 8 pm\" into Send to 0912345678",
+   "action": "type_text",
+   "p": 0.397,
+   "done_p": 0.014,
+   "tokens": 2338,
+   "elements": 15,
+   "model_s": 33.2
+  },
+  {
+   "t": 1798055227.863789,
+   "t_act": 1798055257.089728,
+   "by": "DMA-2B",
+   "desc": "click Send SMS",
+   "action": "click",
+   "p": 0.858,
+   "done_p": 0.007,
+   "tokens": 2423,
+   "elements": 16,
+   "model_s": 28.3
+  },
+  {
+   "t": 1798055258.743011,
+   "t_act": 1798055288.867124,
+   "by": "DMA-2B",
+   "desc": "status",
+   "action": "status",
+   "p": 0.935,
+   "done_p": 0.935,
+   "tokens": 2564,
+   "elements": 18,
+   "model_s": 29.5
+  }
+ ],
+ "parts": [
+  [
+   "part0.mp4",
+   1798055063.40241
+  ],
+  [
+   "part1.mp4",
+   1798055238.721689
+  ]
+ ]
+}

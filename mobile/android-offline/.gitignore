@@ -1,0 +1,6 @@
+models/
+runs/*
+!runs/phone/
+runs/phone/*/*.mp4
+runs_*.log
+__pycache__/

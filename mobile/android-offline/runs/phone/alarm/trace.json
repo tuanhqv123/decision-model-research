@@ -1,0 +1,118 @@
+{
+ "task": "alarm",
+ "goal": "In the Clock app, set an alarm for 6:30 AM.",
+ "success": true,
+ "end": "model declared done",
+ "seconds": 225.3,
+ "t0": 1798055300.073962,
+ "t1": 1798055525.405487,
+ "network": "connect: Network is unreachable",
+ "steps": [
+  {
+   "t": 1798055300.0739908,
+   "t_act": 1798055322.293041,
+   "by": "DMA-2B",
+   "desc": "open_app clock",
+   "action": "open_app",
+   "p": 0.999,
+   "done_p": 0.0,
+   "tokens": 2219,
+   "elements": 16,
+   "model_s": 21.1
+  },
+  {
+   "t": 1798055325.026099,
+   "t_act": 1798055349.440553,
+   "by": "DMA-2B",
+   "desc": "click Alarm",
+   "action": "click",
+   "p": 0.951,
+   "done_p": 0.017,
+   "tokens": 2247,
+   "elements": 17,
+   "model_s": 24.0
+  },
+  {
+   "t": 1798055351.058296,
+   "t_act": 1798055378.506536,
+   "by": "DMA-2B",
+   "desc": "click Add alarm",
+   "action": "click",
+   "p": 0.918,
+   "done_p": 0.045,
+   "tokens": 2494,
+   "elements": 23,
+   "model_s": 26.9
+  },
+  {
+   "t": 1798055380.114262,
+   "t_act": 1798055406.427498,
+   "by": "DMA-2B",
+   "desc": "click 6",
+   "action": "click",
+   "p": 0.987,
+   "done_p": 0.004,
+   "tokens": 2428,
+   "elements": 22,
+   "model_s": 25.8
+  },
+  {
+   "t": 1798055408.029849,
+   "t_act": 1798055433.97843,
+   "by": "DMA-2B",
+   "desc": "click 30",
+   "action": "click",
+   "p": 0.99,
+   "done_p": 0.003,
+   "tokens": 2440,
+   "elements": 22,
+   "model_s": 25.4
+  },
+  {
+   "t": 1798055435.574403,
+   "t_act": 1798055461.146316,
+   "by": "DMA-2B",
+   "desc": "click AM",
+   "action": "click",
+   "p": 0.94,
+   "done_p": 0.035,
+   "tokens": 2452,
+   "elements": 22,
+   "model_s": 25.1
+  },
+  {
+   "t": 1798055462.7436218,
+   "t_act": 1798055488.964944,
+   "by": "DMA-2B",
+   "desc": "click OK",
+   "action": "click",
+   "p": 0.865,
+   "done_p": 0.109,
+   "tokens": 2464,
+   "elements": 22,
+   "model_s": 25.6
+  },
+  {
+   "t": 1798055490.591124,
+   "t_act": 1798055522.40016,
+   "by": "DMA-2B",
+   "desc": "status",
+   "action": "status",
+   "p": 0.856,
+   "done_p": 0.856,
+   "tokens": 3256,
+   "elements": 43,
+   "model_s": 31.3
+  }
+ ],
+ "parts": [
+  [
+   "part0.mp4",
+   1798055298.068674
+  ],
+  [
+   "part1.mp4",
+   1798055473.512065
+  ]
+ ]
+}

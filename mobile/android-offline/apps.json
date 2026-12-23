@@ -1,0 +1,129 @@
+[
+ {
+  "name": "camera",
+  "aliases": [
+   "camera",
+   "camera2"
+  ],
+  "package": "com.android.camera2"
+ },
+ {
+  "name": "chrome",
+  "aliases": [
+   "chrome"
+  ],
+  "package": "com.android.chrome"
+ },
+ {
+  "name": "settings",
+  "aliases": [
+   "settings"
+  ],
+  "package": "com.android.settings"
+ },
+ {
+  "name": "docs",
+  "aliases": [
+   "docs"
+  ],
+  "package": "com.google.android.apps.docs"
+ },
+ {
+  "name": "maps",
+  "aliases": [
+   "maps"
+  ],
+  "package": "com.google.android.apps.maps"
+ },
+ {
+  "name": "messages",
+  "aliases": [
+   "messages",
+   "messaging"
+  ],
+  "package": "com.google.android.apps.messaging"
+ },
+ {
+  "name": "photos",
+  "aliases": [
+   "photos"
+  ],
+  "package": "com.google.android.apps.photos"
+ },
+ {
+  "name": "youtube music",
+  "aliases": [
+   "youtube music",
+   "music"
+  ],
+  "package": "com.google.android.apps.youtube.music"
+ },
+ {
+  "name": "calendar",
+  "aliases": [
+   "calendar"
+  ],
+  "package": "com.google.android.calendar"
+ },
+ {
+  "name": "contacts",
+  "aliases": [
+   "contacts"
+  ],
+  "package": "com.google.android.contacts"
+ },
+ {
+  "name": "clock",
+  "aliases": [
+   "clock",
+   "deskclock"
+  ],
+  "package": "com.google.android.deskclock"
+ },
+ {
+  "name": "phone",
+  "aliases": [
+   "phone",
+   "dialer"
+  ],
+  "package": "com.google.android.dialer"
+ },
+ {
+  "name": "gmail",
+  "aliases": [
+   "gmail",
+   "gm"
+  ],
+  "package": "com.google.android.gm"
+ },
+ {
+  "name": "youtube",
+  "aliases": [
+   "youtube"
+  ],
+  "package": "com.google.android.youtube"
+ },
+ {
+  "name": "sim toolkit",
+  "aliases": [
+   "sim toolkit",
+   "stk"
+  ],
+  "package": "com.android.stk"
+ },
+ {
+  "name": "documentsui",
+  "aliases": [
+   "documentsui"
+  ],
+  "package": "com.google.android.documentsui"
+ },
+ {
+  "name": "google",
+  "aliases": [
+   "google",
+   "googlequicksearchbox"
+  ],
+  "package": "com.google.android.googlequicksearchbox"
+ }
+]

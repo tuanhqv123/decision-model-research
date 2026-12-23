@@ -1,0 +1,82 @@
+{
+ "task": "battery_saver",
+ "goal": "Turn on Battery Saver in Settings.",
+ "success": true,
+ "end": "model declared done",
+ "seconds": 214.1,
+ "t0": 1798056075.895682,
+ "t1": 1798056289.990397,
+ "network": "connect: Network is unreachable",
+ "steps": [
+  {
+   "t": 1798056075.8957062,
+   "t_act": 1798056098.201643,
+   "by": "DMA-2B",
+   "desc": "open_app settings",
+   "action": "open_app",
+   "p": 0.987,
+   "done_p": 0.0,
+   "tokens": 2203,
+   "elements": 16,
+   "model_s": 20.4
+  },
+  {
+   "t": 1798056101.1939452,
+   "t_act": 1798056150.666763,
+   "by": "DMA-2B",
+   "desc": "click Battery",
+   "action": "click",
+   "p": 0.929,
+   "done_p": 0.003,
+   "tokens": 2643,
+   "elements": 27,
+   "model_s": 48.8
+  },
+  {
+   "t": 1798056152.355485,
+   "t_act": 1798056199.773909,
+   "by": "DMA-2B",
+   "desc": "click Battery Saver",
+   "action": "click",
+   "p": 0.907,
+   "done_p": 0.069,
+   "tokens": 2460,
+   "elements": 22,
+   "model_s": 46.6
+  },
+  {
+   "t": 1798056201.437889,
+   "t_act": 1798056244.0478332,
+   "by": "DMA-2B",
+   "desc": "click [Switch]",
+   "action": "click",
+   "p": 0.553,
+   "done_p": 0.411,
+   "tokens": 2286,
+   "elements": 16,
+   "model_s": 42.0
+  },
+  {
+   "t": 1798056245.758955,
+   "t_act": 1798056286.9822369,
+   "by": "DMA-2B",
+   "desc": "status",
+   "action": "status",
+   "p": 0.923,
+   "done_p": 0.923,
+   "tokens": 2300,
+   "elements": 16,
+   "model_s": 40.1
+  }
+ ],
+ "parts": [
+  [
+   "part0.mp4",
+   1798056073.8841972
+  ],
+  [
+   "part1.mp4",
+   1798056249.2314298
+  ]
+ ]
+}

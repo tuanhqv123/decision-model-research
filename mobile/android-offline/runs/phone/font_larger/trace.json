@@ -1,0 +1,94 @@
+{
+ "task": "font_larger",
+ "goal": "Make the font size larger in Settings.",
+ "success": true,
+ "end": "model declared done",
+ "seconds": 247.7,
+ "t0": 1798055532.723579,
+ "t1": 1798055780.4361238,
+ "network": "connect: Network is unreachable",
+ "steps": [
+  {
+   "t": 1798055532.723614,
+   "t_act": 1798055554.181369,
+   "by": "DMA-2B",
+   "desc": "open_app settings",
+   "action": "open_app",
+   "p": 0.947,
+   "done_p": 0.0,
+   "tokens": 2203,
+   "elements": 16,
+   "model_s": 20.3
+  },
+  {
+   "t": 1798055556.8278642,
+   "t_act": 1798055583.835681,
+   "by": "DMA-2B",
+   "desc": "scroll down",
+   "action": "scroll",
+   "p": 0.472,
+   "done_p": 0.006,
+   "tokens": 2643,
+   "elements": 27,
+   "model_s": 26.5
+  },
+  {
+   "t": 1798055586.448789,
+   "t_act": 1798055614.423798,
+   "by": "DMA-2B",
+   "desc": "click Display",
+   "action": "click",
+   "p": 0.891,
+   "done_p": 0.045,
+   "tokens": 2803,
+   "elements": 31,
+   "model_s": 27.5
+  },
+  {
+   "t": 1798055616.043784,
+   "t_act": 1798055649.700266,
+   "by": "DMA-2B",
+   "desc": "click Display size and text",
+   "action": "click",
+   "p": 0.813,
+   "done_p": 0.02,
+   "tokens": 2616,
+   "elements": 27,
+   "model_s": 33.1
+  },
+  {
+   "t": 1798055651.319577,
+   "t_act": 1798055700.9184482,
+   "by": "DMA-2B",
+   "desc": "click Make larger",
+   "action": "click",
+   "p": 0.841,
+   "done_p": 0.033,
+   "tokens": 2653,
+   "elements": 28,
+   "model_s": 48.8
+  },
+  {
+   "t": 1798055704.6151109,
+   "t_act": 1798055777.430378,
+   "by": "DMA-2B",
+   "desc": "status",
+   "action": "status",
+   "p": 0.658,
+   "done_p": 0.658,
+   "tokens": 2656,
+   "elements": 28,
+   "model_s": 71.9
+  }
+ ],
+ "parts": [
+  [
+   "part0.mp4",
+   1798055530.7181041
+  ],
+  [
+   "part1.mp4",
+   1798055706.610917
+  ]
+ ]
+}

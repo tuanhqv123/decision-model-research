@@ -1,0 +1,134 @@
+{
+ "task": "contact_add",
+ "goal": "Add a new contact with first name \"Mom\" and phone number \"0912345678\", then save it.",
+ "success": true,
+ "end": "model declared done",
+ "seconds": 418.6,
+ "t0": 1798054636.4688928,
+ "t1": 1798055055.059246,
+ "network": "connect: Network is unreachable",
+ "steps": [
+  {
+   "t": 1798054636.468918,
+   "t_act": 1798054669.126355,
+   "by": "DMA-2B",
+   "desc": "open_app contacts",
+   "action": "open_app",
+   "p": 0.977,
+   "done_p": 0.002,
+   "tokens": 2276,
+   "elements": 16,
+   "model_s": 30.3
+  },
+  {
+   "t": 1798054672.1571252,
+   "t_act": 1798054726.5069141,
+   "by": "DMA-2B",
+   "desc": "click Create contact",
+   "action": "click",
+   "p": 0.986,
+   "done_p": 0.001,
+   "tokens": 2412,
+   "elements": 19,
+   "model_s": 52.7
+  },
+  {
+   "t": 1798054728.174876,
+   "t_act": 1798054761.8642619,
+   "by": "DMA-2B",
+   "desc": "click First name",
+   "action": "click",
+   "p": 0.861,
+   "done_p": 0.002,
+   "tokens": 2475,
+   "elements": 20,
+   "model_s": 33.2
+  },
+  {
+   "t": 1798054763.5366058,
+   "t_act": 1798054794.414314,
+   "by": "DMA-2B",
+   "desc": "type \"Mom\" into First name",
+   "action": "type_text",
+   "p": 0.962,
+   "done_p": 0.001,
+   "tokens": 2227,
+   "elements": 13,
+   "model_s": 30.4
+  },
+  {
+   "t": 1798054797.3573918,
+   "t_act": 1798054830.685434,
+   "by": "DMA-2B",
+   "desc": "click Phone",
+   "action": "click",
+   "p": 0.527,
+   "done_p": 0.011,
+   "tokens": 2244,
+   "elements": 13,
+   "model_s": 32.5
+  },
+  {
+   "t": 1798054832.317158,
+   "t_act": 1798054861.960036,
+   "by": "DMA-2B",
+   "desc": "type \"0912345678\" into Phone",
+   "action": "type_text",
+   "p": 0.959,
+   "done_p": 0.003,
+   "tokens": 2256,
+   "elements": 13,
+   "model_s": 29.2
+  },
+  {
+   "t": 1798054864.751232,
+   "t_act": 1798054925.79633,
+   "by": "DMA-2B",
+   "desc": "click Save",
+   "action": "click",
+   "p": 0.951,
+   "done_p": 0.006,
+   "tokens": 2350,
+   "elements": 15,
+   "model_s": 60.3
+  },
+  {
+   "t": 1798054928.407682,
+   "t_act": 1798055000.268012,
+   "by": "DMA-2B",
+   "desc": "wait",
+   "action": "wait",
+   "p": 0.747,
+   "done_p": 0.241,
+   "tokens": 2434,
+   "elements": 17,
+   "model_s": 68.9
+  },
+  {
+   "t": 1798055003.849804,
+   "t_act": 1798055052.0534499,
+   "by": "DMA-2B",
+   "desc": "status",
+   "action": "status",
+   "p": 0.959,
+   "done_p": 0.959,
+   "tokens": 2443,
+   "elements": 17,
+   "model_s": 47.7
+  }
+ ],
+ "parts": [
+  [
+   "part0.mp4",
+   1798054634.458962
+  ],
+  [
+   "part1.mp4",
+   1798054809.906943
+  ],
+  [
+   "part2.mp4",
+   1798054985.5350678
+  ]
+ ]
+}

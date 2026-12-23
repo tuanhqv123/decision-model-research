@@ -1,0 +1,94 @@
+{
+ "task": "location_off",
+ "goal": "Turn off location in Settings.",
+ "success": true,
+ "end": "model declared done",
+ "seconds": 222.4,
+ "t0": 1798054110.687339,
+ "t1": 1798054333.110976,
+ "network": "connect: Network is unreachable",
+ "steps": [
+  {
+   "t": 1798054110.68735,
+   "t_act": 1798054146.1351721,
+   "by": "DMA-2B",
+   "desc": "open_app settings",
+   "action": "open_app",
+   "p": 0.979,
+   "done_p": 0.0,
+   "tokens": 2199,
+   "elements": 16,
+   "model_s": 33.1
+  },
+  {
+   "t": 1798054148.882236,
+   "t_act": 1798054183.6977768,
+   "by": "DMA-2B",
+   "desc": "scroll down",
+   "action": "scroll",
+   "p": 0.86,
+   "done_p": 0.002,
+   "tokens": 2639,
+   "elements": 27,
+   "model_s": 34.2
+  },
+  {
+   "t": 1798054186.359589,
+   "t_act": 1798054223.978647,
+   "by": "DMA-2B",
+   "desc": "scroll down",
+   "action": "scroll",
+   "p": 0.971,
+   "done_p": 0.002,
+   "tokens": 2799,
+   "elements": 31,
+   "model_s": 37.1
+  },
+  {
+   "t": 1798054226.709218,
+   "t_act": 1798054265.5670831,
+   "by": "DMA-2B",
+   "desc": "click On - 4 apps have access to location",
+   "action": "click",
+   "p": 0.951,
+   "done_p": 0.008,
+   "tokens": 2798,
+   "elements": 30,
+   "model_s": 38.4
+  },
+  {
+   "t": 1798054267.200062,
+   "t_act": 1798054298.2373362,
+   "by": "DMA-2B",
+   "desc": "click [Switch]",
+   "action": "click",
+   "p": 0.777,
+   "done_p": 0.199,
+   "tokens": 2318,
+   "elements": 17,
+   "model_s": 30.4
+  },
+  {
+   "t": 1798054299.830071,
+   "t_act": 1798054330.097905,
+   "by": "DMA-2B",
+   "desc": "status",
+   "action": "status",
+   "p": 0.874,
+   "done_p": 0.874,
+   "tokens": 2209,
+   "elements": 14,
+   "model_s": 29.7
+  }
+ ],
+ "parts": [
+  [
+   "part0.mp4",
+   1798054108.6821241
+  ],
+  [
+   "part1.mp4",
+   1798054284.163288
+  ]
+ ]
+}
